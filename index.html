@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>AppleFlip</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="AppleFlip">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="mobile.css">
+  <script src="config.js"></script>
+</head>
+<body>
+  <header class="m-head">
+    <div class="m-head-row">
+      <div>
+        <h1 id="pageTitle">Deals</h1>
+        <div class="m-status" id="status">Laddar…</div>
+      </div>
+      <button class="icon-btn" id="openSettings" aria-label="Notiser och inställningar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+        <i class="dot" id="bellDot" hidden></i>
+      </button>
+    </div>
+    <div class="m-controls">
+      <div class="seg" role="tablist">
+        <button role="tab" aria-selected="true" data-tab="deal">Deals<span class="count" id="cDeal"></span></button>
+        <button role="tab" aria-selected="false" data-tab="review">Granska<span class="count" id="cReview"></span></button>
+        <button role="tab" aria-selected="false" data-tab="appraise">Värdera</button>
+      </div>
+    </div>
+    <div class="m-filter">
+      <select id="sort" class="m-select" aria-label="Sortering">
+        <option value="score">Bäst score</option>
+        <option value="profit">Mest vinst</option>
+        <option value="new">Nyast</option>
+      </select>
+      <div class="chips" id="families"></div>
+    </div>
+  </header>
+
+  <div class="banner" id="notifBanner" hidden>
+    <div>
+      <b>Slå på notiser</b>
+      <span>Få ett pling direkt när en deal med minst 500 kr vinst dyker upp.</span>
+    </div>
+    <div class="banner-actions">
+      <button class="btn primary" id="bannerBtn">Slå på</button>
+      <button class="banner-x" id="bannerClose" aria-label="Dölj">×</button>
+    </div>
+  </div>
+
+  <main id="list" class="m-list" aria-live="polite"></main>
+  <section id="appraiseView" class="m-list" hidden></section>
+  <p class="m-foot">Sålda priser från Tradera. Deals uppdateras var 30:e minut från datorn.</p>
+
+  <dialog id="sheet" class="sheet">
+    <form method="dialog" class="sheet-inner" id="sheetForm">
+      <div class="sheet-grab"></div>
+      <h2>Notiser</h2>
+      <div id="installHelp" hidden>
+        <p class="lead">För att få notiser på iPhone måste AppleFlip ligga på hemskärmen.</p>
+        <ol class="steps">
+          <li>Tryck på <b>Dela</b> <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg> längst ner i Safari.</li>
+          <li>Välj <b>Lägg till på hemskärmen</b>.</li>
+          <li>Öppna AppleFlip från hemskärmen och tryck på klockan igen.</li>
+        </ol>
+      </div>
+      <div id="subscribeForm">
+        <label class="field"><span>Ditt namn</span><input id="name" autocomplete="given-name" placeholder="t.ex. Alex" maxlength="30"></label>
+        <label class="field"><span>Gruppkod (6 siffror från datorn)</span><input id="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="123456"></label>
+        <p class="err" id="subErr" hidden></p>
+        <button type="button" class="btn primary wide" id="subscribeBtn">Slå på notiser</button>
+      </div>
+      <div id="subscribed" hidden>
+        <p class="ok-line"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Notiser är på för <b id="subName"></b>.</p>
+        <p class="lead">Datorn bekräftar med en notis inom någon minut. Du får en notis per ny deal, med pris och marknadsvärde.</p>
+        <button type="button" class="btn wide" id="unsubBtn">Stäng av notiser</button>
+      </div>
+      <button class="btn ghost wide" value="close">Stäng</button>
+    </form>
+  </dialog>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
