@@ -2,8 +2,9 @@
 // Swappie har ingen öppen prislista och blockerar automatiska hämtningar, så priset läses av en människa på
 // Swappies sida (länken går direkt till rätt modell) och sparas sedan för alla annonser med samma modell och lagring.
 
-export const GRADES = { top: 'Som ny / första siffran', good: 'Bra skick', worn: 'Synligt använd' };
-const ORDER = ['top', 'good', 'worn'];
+export const GRADES = { max: 'Första siffran (högst)', top: 'Som ny', good: 'Bra skick', worn: 'Synligt använd' };
+// "max" = siffran som syns innan man beskrivit skicket. Den är alltid ett tak, aldrig ett exakt pris.
+const ORDER = ['max', 'top', 'good', 'worn'];
 export const STALE_DAYS = 14;   // äldre än så: visas som gammalt
 export const EXPIRE_DAYS = 45;  // äldre än så: används inte alls
 
@@ -113,7 +114,7 @@ export function sellCompare(d) {
   const edit = q.state === 'ok' ? `<button type="button" class="sell-edit" data-sw-open aria-expanded="${open}">Uppdatera Swappie-priset</button>` : '';
   const form = open && (q.state === 'ok' || q.state === 'missing') ? `<form class="sell-form" data-sw-form data-key="${esc(q.key)}">
       <p>1. <a href="${esc(q.url)}" target="_blank" rel="noopener">Öppna Swappie för ${esc(d.modelName)}${d.specsText ? ' ' + esc(d.specsText) : ''}</a> och läs av ”Uppskattad värdering”.</p>
-      <p>2. Skriv in summan. Första siffran gäller toppskick. Svara på frågorna där för ett exaktare pris.</p>
+      <p>2. Skriv in summan. Första siffran är det högsta du kan få. Svara på frågorna där och välj skick här för ett exaktare pris.</p>
       <div class="sell-fields"><input name="price" inputmode="numeric" autocomplete="off" placeholder="Pris i kr" aria-label="Swappies pris i kronor" required>
       <select name="grade" aria-label="Skick">${ORDER.map(g => `<option value="${g}">${GRADES[g]}</option>`).join('')}</select>
       <button class="btn primary">Spara</button></div><p class="err" hidden></p></form>` : '';
