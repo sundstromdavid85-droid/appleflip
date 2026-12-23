@@ -1,6 +1,6 @@
 // AppleFlip service worker: push-notiser + offline + automatisk uppdatering vid ny version.
-const VERSION = 'v4';
-const SHELL = ['./', 'index.html', 'style.css', 'mobile.css', 'app.js', 'cards.js', 'appraise.js', 'seal.js', 'lib/parser.js', 'lib/defects.js', 'config.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-180.png'];
+const VERSION = 'v5';
+const SHELL = ['./', 'index.html', 'style.css', 'mobile.css', 'app.js', 'cards.js', 'swappie.js', 'appraise.js', 'seal.js', 'lib/parser.js', 'lib/defects.js', 'config.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-180.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

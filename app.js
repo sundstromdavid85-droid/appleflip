@@ -1,5 +1,6 @@
 import { dealCard, kr, ago, esc, FAMILY_LABEL, ICONS, REVIEW_CATS, reviewRank } from './cards.js';
 import { seal } from './seal.js';
+import { setSwappiePrices, mergePrices, mountSwappie, quoteFor } from './swappie.js';
 
 const CFG = window.APPLEFLIP || {};
 const $ = s => document.querySelector(s);
@@ -46,6 +47,7 @@ function render() {
   const f = state.feed;
   const list = $('#list');
   if (!f) { list.innerHTML = '<div class="skeleton"></div><div class="skeleton"></div>'; return; }
+  setSwappiePrices(mergePrices(f.swappie, JSON.parse(localStorage.getItem('af-swappie') || '{}')));
   const deals = f.deals || [];
   $('#cDeal').textContent = deals.filter(d => d.status === 'deal').length || '';
   $('#cReview').textContent = deals.filter(d => d.status === 'review').length || '';
@@ -64,7 +66,7 @@ function render() {
     $('#families').innerHTML = fams.length > 1 ? ['all', ...fams].map(f => `<button class="chip" data-fam="${f}" aria-pressed="${state.family === f}">${f === 'all' ? 'Alla' : FAMILY_LABEL[f] || f} <span class="count">${f === 'all' ? inTab.length : inTab.filter(d => d.family === f).length}</span></button>`).join('') : '';
     items = inTab.filter(d => state.family === 'all' || d.family === state.family);
   }
-  const sorters = { score: (a, b) => b.score - a.score, profit: (a, b) => b.profit - a.profit, new: (a, b) => (b.published || b.firstSeen || 0) - (a.published || a.firstSeen || 0) };
+  const sorters = { swappie: (a, b) => (quoteFor(b).profit ?? -1e9) - (quoteFor(a).profit ?? -1e9), score: (a, b) => b.score - a.score, profit: (a, b) => b.profit - a.profit, new: (a, b) => (b.published || b.firstSeen || 0) - (a.published || a.firstSeen || 0) };
   items.sort(state.tab === 'review' && state.sort === 'score' ? (a, b) => reviewRank(a) - reviewRank(b) : sorters[state.sort]);
   if (!items.length) {
     list.innerHTML = `<div class="empty">${ICONS.search}<h3>${state.tab === 'deal' ? 'Inga deals just nu' : 'Inget att granska'}</h3><p>${state.tab === 'deal' ? `Datorn letar var ${f.rules?.intervalMin || 30}:e minut efter Apple-produkter med minst ${kr(f.rules?.minProfit || 500)} vinst. Du får en notis när något dyker upp.` : 'Deals med osäkerhet (t.ex. misstänkt lågt pris) hamnar här.'}</p></div>`;
@@ -159,6 +161,16 @@ window.addEventListener('scroll', () => { const c = window.scrollY > 40; if (c !
 sheet.addEventListener('click', e => { if (e.target === sheet) sheet.close(); });
 $('#name').value = localStorage.getItem('af-name') || '';
 $('#code').value = localStorage.getItem('af-code') || '';
+
+// ---------- Swappie-pris ----------
+// Sparas direkt på telefonen och skickas (krypterat) till datorn, som delar det med de andra.
+async function saveSwappie(entry) {
+  const mine = mergePrices(JSON.parse(localStorage.getItem('af-swappie') || '{}'), { [entry.key]: { [entry.grade]: { price: entry.price, at: entry.at } } });
+  localStorage.setItem('af-swappie', JSON.stringify(mine));
+  const code = localStorage.getItem('af-code');
+  if (code) relay({ action: 'swappie', code, name: localStorage.getItem('af-name') || 'iPhone', entry }).catch(() => {});
+}
+mountSwappie(document.body, { save: saveSwappie, redraw: () => { render(); document.dispatchEvent(new Event('swappie')); } });
 
 // ---------- Uppdatering ----------
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { load(); swReg?.update(); } });

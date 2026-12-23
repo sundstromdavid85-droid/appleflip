@@ -58,7 +58,7 @@ export function appraise(text, { price, shipping = 0 }, mk) {
   return {
     d: {
       id: 'appraise', source: 'manual', url: '', title, image: null, location: '', published: null, family: p.family,
-      modelName: prettyModel(p.key), specsText: describeSpecs(p.specs), condition: cl?.label || null, battery: bh,
+      model: p.key, specs: p.specs, modelName: prettyModel(p.key), specsText: describeSpecs(p.specs), condition: cl?.label || null, battery: bh,
       cost: { price, shipping: +shipping || 0, protection: 0, total, mode: +shipping ? 'frakt' : 'upphämtning', exact: true },
       market: { value: mv.v, basis: mv.b, confidence: mv.c, ask: mv.an ? { n: mv.an, median: mv.am } : null, sold: mv.sn ? { n: mv.sn, median: mv.sm } : null },
       deductions, profit, margin: Math.round(margin * 1000) / 10, score, priceRank: null,
@@ -82,6 +82,8 @@ export function mountAppraiser(root, { base = './' } = {}) {
       <div id="apOut"></div>
     </div>`;
   const $ = s => root.querySelector(s);
+  let last = null;
+  document.addEventListener('swappie', () => last?.());   // Swappie-pris öppnat/sparat: rita om resultatet
   $('#apGo').addEventListener('click', async () => {
     const err = $('#apErr'); err.hidden = true; $('#apOut').innerHTML = '';
     const text = $('#apText').value.trim();
@@ -91,7 +93,8 @@ export function mountAppraiser(root, { base = './' } = {}) {
       const r = appraise(text, { price: parseInt(($('#apPrice').value || '').replace(/\D/g, ''), 10) || null, shipping: parseInt(($('#apShip').value || '0').replace(/\D/g, ''), 10) || 0 }, mk);
       if (r.error) { err.textContent = r.error; err.hidden = false; return; }
       const V = { good: ['green', 'Bra deal'], check: ['amber', 'Lönsam – men kolla flaggorna'], no: ['', 'Inte lönsam nog'], bad: ['red', 'Defekt/olämplig – köp inte för flipp'] }[r.verdict];
-      $('#apOut').innerHTML = `<div class="verdict ${V[0]}">${V[1]}${r.verdict !== 'bad' ? ` · ${r.d.profit >= 0 ? '+' : ''}${kr(r.d.profit)}` : ''}</div>` + dealCard(r.d).replace(/<div class="deal-actions">[\s\S]*?<\/div>\s*<\/article>/, '</article>');
+      const draw = () => $('#apOut').innerHTML = `<div class="verdict ${V[0]}">${V[1]}${r.verdict !== 'bad' ? ` · ${r.d.profit >= 0 ? '+' : ''}${kr(r.d.profit)}` : ''}</div>` + dealCard(r.d).replace(/<div class="deal-actions">[\s\S]*?<\/div>\s*<\/article>/, '</article>');
+      last = draw; draw();
     } catch (e) { err.textContent = 'Kunde inte hämta marknadsdata: ' + e.message; err.hidden = false; }
   });
 }

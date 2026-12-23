@@ -1,4 +1,5 @@
 // Gemensam rendering av deal-kort för desktop-appen och iPhone-appen.
+import { sellCompare } from './swappie.js';
 export const kr = n => (n == null ? '–' : Math.round(n).toLocaleString('sv-SE') + ' kr');
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export function ago(ts) {
@@ -111,6 +112,7 @@ export function dealCard(d, { actions = '' } = {}) {
       <div><small>Säljs för ≈</small><b class="num">${kr(d.market.value)}</b><em>säkerhet ${Math.round((d.market.confidence || 0) * 100)} %</em></div>
       <div class="score-cell" title="Score 0–100: vinst, marginal, säkerhet och hur billig den är mot alla andra"><small>Score</small><span class="score" style="--s:${d.score};--c:${defects.length ? 'var(--faint)' : d.score >= 60 ? 'var(--green)' : d.score >= 40 ? 'var(--amber)' : 'var(--red)'}"><span>${d.score}</span></span></div>
     </div>
+    ${sellCompare(d)}
     ${defectBlock}
     ${short.length || flags ? `<div class="deal-why">${short.length ? `<div class="why-line">${short.join(' · ')}</div>` : ''}${flags ? `<div class="flags">${flags}</div>` : ''}</div>` : ''}
     <details><summary>Visa uträkning och annonstext</summary><div class="breakdown">${long.map(l => `<p class="why-long">${l}</p>`).join('')}${costBreakdown(d)}${soldList}${d.description ? `<div class="desc"><small>Säljarens beskrivning</small><p>${esc(d.description)}</p></div>` : ''}</div></details>
