@@ -2,7 +2,7 @@
 // Swappie har ingen öppen prislista och blockerar automatiska hämtningar, så priset läses av en människa på
 // Swappies sida (länken går direkt till rätt modell) och sparas sedan för alla annonser med samma modell och lagring.
 
-export const GRADES = { max: 'Första siffran (högst)', top: 'Som ny', good: 'Bra skick', worn: 'Synligt använd' };
+export const GRADES = { max: 'Första siffran', top: 'Som ny', good: 'Bra skick', worn: 'Synligt använd' };
 // "max" = siffran som syns innan man beskrivit skicket. Den är alltid ett tak, aldrig ett exakt pris.
 const ORDER = ['max', 'top', 'good', 'worn'];
 export const STALE_DAYS = 14;   // äldre än så: visas som gammalt
